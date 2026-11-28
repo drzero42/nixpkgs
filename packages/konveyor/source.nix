@@ -7,8 +7,8 @@
   src = fetchFromGitHub {
     owner = "DevL0rd";
     repo = "Konveyor";
-    rev = "f8fab0134a0607bad9f31f0747b9076de77196b1";
+    rev = "e7bae282bfd569fa4d7580a98db6add061e701b6";
     fetchSubmodules = true;
-    hash = "sha256-6W1qgCaP16NPKLecyeIQ46m1s+pJYFax5+bABiIws1Y=";
+    hash = "sha256-rZK6OS8Nq6EbxxPVO+hLCvT2d9UAgNYwk5PgzqgYSqc=";
   };
 }
