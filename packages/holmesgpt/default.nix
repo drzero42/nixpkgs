@@ -13,7 +13,7 @@
 }:
 
 let
-  version = "0.48.0";
+  version = "0.49.0";
 
   src = fetchFromGitHub {
     owner = "HolmesGPT";
@@ -22,7 +22,7 @@ let
     # export-subst file embeds upstream ref names, so the tarball hash drifts
     # whenever upstream branches move; it's only a dev-version fallback.
     postFetch = "rm $out/holmes/.git_archival.json";
-    hash = "sha256-rO963qMK9kYRNyipCgtMma7v+Z3xsp1NPHs2Kudgsak=";
+    hash = "sha256-v5gJoghjS32lXn6A7XDQEiph7bWBvYk8JQXtzydWEHk=";
   };
 
   # pyproject.toml + uv.lock are generated from upstream's poetry.lock by
