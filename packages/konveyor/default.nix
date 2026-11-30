@@ -130,9 +130,11 @@ stdenv.mkDerivation {
   '';
 
   doCheck = true;
+  # portal-launcher's tests run busctl; qtbase no longer propagates systemd's binaries.
   nativeCheckInputs = [
     git
     nodejs
+    systemd
   ];
   # The QML modules the widget and settings tests import, as other Qt packages
   # in nixpkgs set them up for their checks. The nested tests need a running
