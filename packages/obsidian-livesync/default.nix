@@ -10,14 +10,14 @@
 # Manager's programs.obsidian communityPlugins expects. Upstream's release
 # assets are the built plugin, so they're used as-is.
 let
-  version = "1.0.52";
+  version = "1.0.53";
   manifestId = "obsidian-livesync";
 
   # One hash per release asset. update.sh rewrites these lines.
   hashes = {
-    "main.js" = "sha256-B6JWyrrD0tFkN6AWLSniGe35chasP7KBhTGlBbxmY/M=";
-    "manifest.json" = "sha256-w9Y0ivDgd7r3rSPvJ8bIltPnFggb1TD+c0vvoS+f9aE=";
-    "styles.css" = "sha256-71/zHUD8fIL0Tah3sPYaSWHsnwVaFPI/8OWE/Wnv9P8=";
+    "main.js" = "sha256-V/UessGX++9rXc7TVy6NpSPGa4Yj5hQnsGm8aabnXNs=";
+    "manifest.json" = "sha256-vSpMebLo15MYbBgEv+b4B+ziBCkxUDMZTDd9T7h3/7U=";
+    "styles.css" = "sha256-6Pm1iBxPAEinMkW6hnnVxP2X67GCyr40XXWwbjP2jtQ=";
   };
 
   fetchAsset =
