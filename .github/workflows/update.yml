@@ -34,7 +34,7 @@ jobs:
             experimental-features = nix-command flakes
 
       # Builds below are pushed here, so the follow-up build.yml run is mostly cache hits.
-      - uses: cachix/cachix-action@v17
+      - uses: cachix/cachix-action@v18
         with:
           name: drzero42
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
