@@ -2,7 +2,7 @@
   description = "drzero42's nix package overlay";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     flake-parts = {
       url = "github:hercules-ci/flake-parts";

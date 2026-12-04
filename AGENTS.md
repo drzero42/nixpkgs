@@ -62,6 +62,7 @@ Manual trigger: Actions tab → "Scheduled update" → Run workflow.
 
 ## Gotchas
 
+- `nixpkgs` tracks the current stable release branch (`nixos-26.11`), matching the consumer (`nix-config`), so the overlay's packages share their runtime closure with the system. Bump it in `flake.nix` when `nix-config` moves to the next release (e.g. `nixos-27.05`); `nix flake update` never changes branches. If an upstream needs a newer toolchain than stable ships, build just that package from a separate `nixos-unstable` input rather than moving everything back.
 - Use `nix hash convert --to sri --hash-algo sha256 <base32>` — the older `nix hash to-sri` is deprecated.
 - `nix-update`'s `--override-filename` path is relative to the repo root, e.g. `packages/claude-code/default.nix`.
 - Set `meta.platforms` on each package — unsupported systems should fail at eval, not build.
