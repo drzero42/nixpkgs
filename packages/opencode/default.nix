@@ -9,19 +9,19 @@
 # upstream maintains its own derivation plus per-system node_modules hashes
 # (nix/hashes.json). Build with that instead of duplicating it here.
 let
-  version = "2.4.5";
+  version = "2.4.6";
 
   src = fetchFromGitHub {
     owner = "anomalyco";
     repo = "opencode";
     tag = "v${version}";
-    hash = "sha256-PnQXm5mhKi014TBzIMDoiueihZO8Sk7FoP2S3Vlqk44=";
+    hash = "sha256-u/JtO1RytUbGYOaUImBDfVro8cAyxd5Crcr5tAmgxk0=";
   };
 
   # A tag's nix/hashes.json is usually stale: upstream's bot refreshes it on
   # dev only after tagging. update.sh computes x86_64-linux's hash instead.
   # ponytail: other systems still take hashes.json; CI only builds x86_64-linux.
-  nodeModulesHash = "sha256-mdDpx06d+ua9sjCe5WP1Y+e2CiO0ucWsORkNVeZ/+3g=";
+  nodeModulesHash = "sha256-a/ywqCM2zDe9l/otOtD+sap5uxYa3DjOotpPiZeEXp4=";
   node_modules = callPackage "${src}/nix/node_modules.nix" (
     {
       rev = "nix";
