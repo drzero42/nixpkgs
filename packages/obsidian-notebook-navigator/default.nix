@@ -10,14 +10,14 @@
 # Manager's programs.obsidian communityPlugins expects. Upstream's release
 # assets are the built plugin, so they're used as-is.
 let
-  version = "3.5.3";
+  version = "3.6.1";
   manifestId = "notebook-navigator";
 
   # One hash per release asset. update.sh rewrites these lines.
   hashes = {
-    "main.js" = "sha256-yFVPsT/439MmiWmkm68+02+kMBV3hXjxRqyg7uy7jn4=";
-    "manifest.json" = "sha256-w+pt8039cIPwl6Y4BdrPFD4A8mh7OglJ253Rq0uUYX8=";
-    "styles.css" = "sha256-/RIzKRNAOjJz0DAdIFSHTSRarGArmwsVdqmPt3kOr1Y=";
+    "main.js" = "sha256-JrpyhHV5ZMWqoVdJRnScXp+ZSsxo450VUy8HkpzpUBo=";
+    "manifest.json" = "sha256-MHlCrVQogzbMXLaUgcLCwK+lYbHRZEiPUVKH39UYznY=";
+    "styles.css" = "sha256-yeRqTwnTySBEaJaV3A7lKyro64PaUHWjZkTD00++jcw=";
   };
 
   fetchAsset =
