@@ -6,16 +6,16 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "kagi-cli";
-  version = "0.24.3";
+  version = "0.25.0";
 
   src = fetchFromGitHub {
     owner = "Microck";
     repo = "kagi-cli";
     tag = "v${version}";
-    hash = "sha256-wbpSLk0+Elno/6mwb5KulawWfDfdCFvrVOWeFjzTOVs=";
+    hash = "sha256-XrIk7QcxqGdzsI2TBu3AKyrLE+2wq45p3zzWTosj/xM=";
   };
 
-  cargoHash = "sha256-phYW0HQraBYkHwCfAA65bVMR347OCl+l16VVQAtECy8=";
+  cargoHash = "sha256-Y72wLozvPn0R7lY1zC7k7Khp6JquBH1Ua6v/EKzVYhg=";
 
   preCheck = ''
     export HOME=$(mktemp -d)
