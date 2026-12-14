@@ -7,7 +7,7 @@
   src = fetchFromGitHub {
     owner = "DevL0rd";
     repo = "Konveyor";
-    rev = "e7bae282bfd569fa4d7580a98db6add061e701b6";
+    rev = "1a463bdb8a76c8e816565ae651b819baa60458ab";
     fetchSubmodules = true;
     hash = "sha256-rZK6OS8Nq6EbxxPVO+hLCvT2d9UAgNYwk5PgzqgYSqc=";
   };
