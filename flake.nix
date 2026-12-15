@@ -76,6 +76,7 @@
               opencode = self'.packages.opencode;
             };
             openshift = pkgs.callPackage ./packages/openshift { };
+            terrakube-cli = pkgs.callPackage ./packages/terrakube-cli { };
             topf = pkgs.callPackage ./packages/topf { };
             unifi-network-mcp = pkgs.callPackage ./packages/unifi-network-mcp {
               inherit (inputs) pyproject-nix uv2nix pyproject-build-systems;
