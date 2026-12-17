@@ -57,6 +57,7 @@
 
           packages = {
             claude-code = pkgs.callPackage ./packages/claude-code { };
+            conjur-cli = pkgs.callPackage ./packages/conjur-cli { };
             holmesgpt = pkgs.callPackage ./packages/holmesgpt {
               inherit (inputs) pyproject-nix uv2nix pyproject-build-systems;
             };
