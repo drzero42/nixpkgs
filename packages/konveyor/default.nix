@@ -125,8 +125,13 @@ stdenv.mkDerivation {
   cmakeFlags = [ "--compile-no-warning-as-error" ];
 
   # The tests run upstream's scripts directly.
+  # Upstream builds with KF6 6.32 again, but some tests still require 6.33 for
+  # KConfig::syncNow(); the deprecated sync() does the same on 6.32.
   postPatch = ''
     patchShebangs widgets tests extras tools install.sh uninstall.sh
+    substituteInPlace tests/CMakeLists.txt --replace-fail 'find_package(KF6 6.33 ' 'find_package(KF6 '
+    substituteInPlace tests/unit/settings/model/test_config_operations.cpp \
+      tests/unit/cli/test_cli_restore_shortcuts.cpp --replace-fail 'syncNow()' 'sync()'
   '';
 
   doCheck = true;

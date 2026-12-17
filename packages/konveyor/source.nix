@@ -2,13 +2,13 @@
 # upstream commit. packages/konveyor/update.sh bumps it.
 { fetchFromGitHub }:
 {
-  version = "0-unstable-2026-11-28";
+  version = "0-unstable-2026-12-15";
 
   src = fetchFromGitHub {
     owner = "DevL0rd";
     repo = "Konveyor";
-    rev = "1a463bdb8a76c8e816565ae651b819baa60458ab";
+    rev = "47047d3f17fe9c60ffbe9f8520eaad61b9e4b5f8";
     fetchSubmodules = true;
-    hash = "sha256-rZK6OS8Nq6EbxxPVO+hLCvT2d9UAgNYwk5PgzqgYSqc=";
+    hash = "sha256-89/NoZRJL3etdE79KX3h2lHANqPQuvTstzidjHLEZSU=";
   };
 }

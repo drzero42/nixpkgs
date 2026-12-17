@@ -52,7 +52,7 @@ stdenvNoCC.mkDerivation {
 
     WIDGETS_DIR=$out/share/konveyor/widgets
     mkdir -p "$WIDGETS_DIR" $out/share/plasma/plasmoids
-    cp -a widgets/lib.sh widgets/shared widgets/service \
+    cp -a widgets/lib.sh widgets/foreignkeys.sh widgets/shared widgets/service \
       widgets/system-monitor widgets/system-log "$WIDGETS_DIR/"
 
     say() { echo "$@"; }
