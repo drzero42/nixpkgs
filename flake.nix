@@ -66,6 +66,7 @@
             # (see packages/konveyor/default.nix).
             konveyor = pkgs.kdePackages.callPackage ./packages/konveyor { };
             konveyor-widgets = pkgs.callPackage ./packages/konveyor-widgets { };
+            ktailctl = pkgs.callPackage ./packages/ktailctl { };
             kvitals = pkgs.callPackage ./packages/kvitals { };
             nats-desktop = pkgs.callPackage ./packages/nats-desktop { };
             obsidian-livesync = pkgs.callPackage ./packages/obsidian-livesync { };
