@@ -9,13 +9,13 @@
 # upstream maintains its own derivation plus per-system node_modules hashes
 # (nix/hashes.json). Build with that instead of duplicating it here.
 let
-  version = "2.6.4";
+  version = "2.6.5";
 
   src = fetchFromGitHub {
     owner = "anomalyco";
     repo = "opencode";
     tag = "v${version}";
-    hash = "sha256-ZEY9ArUsUh+R+3W0oa65towQKpy74sgEuyYpKpNsfmc=";
+    hash = "sha256-L2r5nwLyyIMMb2M4W5a0b11kJQflG7gr/rosnprJfbw=";
   };
 
   # A tag's nix/hashes.json is usually stale: upstream's bot refreshes it on
