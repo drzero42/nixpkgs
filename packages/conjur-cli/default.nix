@@ -12,17 +12,17 @@ let
   # and the committed go.sum lags far behind (9.4.0's has v0.16.1, which doesn't
   # build). update.sh pins the conjur-api-go release that was newest when this CLI
   # release was published.
-  conjurApiVersion = "v0.23.0";
+  conjurApiVersion = "v0.23.1";
 in
 buildGoModule (finalAttrs: {
   pname = "conjur-cli";
-  version = "9.4.0";
+  version = "9.3.2";
 
   src = fetchFromGitHub {
     owner = "cyberark";
     repo = "conjur-cli-go";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-D9OQqd4tESSEtFu0kaUZSuhuyglLZumjG6EUX/2DlDg=";
+    hash = "sha256-yTfe5MuMD7efKL65ntKOurnhgrPuAWuDUTV1uBJ16N0=";
   };
 
   # Upstream pins the newest Go patch release (go.mod's `go` line), which nixpkgs
@@ -47,7 +47,7 @@ buildGoModule (finalAttrs: {
     '';
   };
 
-  vendorHash = "sha256-GlPBQBTy3OsHGeCoXSOUh0rlooO957Lzvj/8j9iFnOY=";
+  vendorHash = "sha256-fNTU4yvMLEYPM+OZbtN5aYeQEesnjE4VdrInByfgMDY=";
 
   preBuild = ''
     cp vendor/.tidy/go.mod vendor/.tidy/go.sum .
