@@ -9,16 +9,16 @@
 # go.mod requires go >= 1.27; drop the override once nixpkgs' default go catches up.
 (buildGoModule.override { go = go_1_27; }) (finalAttrs: {
   pname = "topf";
-  version = "0.6.2";
+  version = "0.7.0";
 
   src = fetchFromGitHub {
     owner = "postfinance";
     repo = "topf";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-frUyZtpA0iyFwHxlN5SqZ0WFfU4sMalmdkHtulg+B3I=";
+    hash = "sha256-m5g0W6ESPaw8ehFeO4Bm3RRB+cVlpa3IExI93U5JpqQ=";
   };
 
-  vendorHash = "sha256-VLZLPM1/a1Lf5ggk4pwB/AL+Drrdfmm3f9DYjvpBKcA=";
+  vendorHash = "sha256-JK1QvB1gZuQ4wfgEnt94i9DiKgr5j47CDzCdS2/95vY=";
 
   subPackages = [ "cmd/topf" ];
 
