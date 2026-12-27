@@ -6,13 +6,13 @@
 # upstream has it.
 { fetchFromGitHub }:
 {
-  version = "0-unstable-2026-12-25";
+  version = "0-unstable-2026-12-27";
 
   src = fetchFromGitHub {
     owner = "drzero42";
     repo = "Konveyor";
-    rev = "39dba3853f8376f9f83c43b8c3381c9848c6a2a3";
+    rev = "da6481b7046157ee4835056e90ffb2d64f449799";
     fetchSubmodules = true;
-    hash = "sha256-5+QwGae+XzIxkciz4x5TRfQlJkuhktPbERE06n2SLGc=";
+    hash = "sha256-mR/YqTez+qgpL56hjjW5Ycj15y77UW+/iSEed/QghKQ=";
   };
 }
