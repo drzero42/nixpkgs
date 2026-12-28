@@ -1,6 +1,10 @@
 # Upstream KTailctl, plus our tray Accounts menu fix until a release has it
 # (merged after v0.23.1: https://github.com/f-koehler/KTailctl/pull/747).
-# Based on nixpkgs' pkgs/by-name/kt/ktailctl recipe.
+# Based on nixpkgs' pkgs/by-name/kt/ktailctl recipe. Drop this package once
+# stable nixpkgs ships a release with the fix.
+#
+# Upstream's go.mod may require a newer Go patch release than stable nixpkgs has;
+# the updater then fails until nixpkgs catches up.
 {
   buildGo127Module,
   cmake,

@@ -2,7 +2,6 @@
 {
   packages = with pkgs; [
     nixfmt-rfc-style
-    nix-update
     jq
     curl
   ];
