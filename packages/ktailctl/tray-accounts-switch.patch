@@ -1,0 +1,392 @@
+diff --git a/src/tray_icon/tray_menu_accounts.cpp b/src/tray_icon/tray_menu_accounts.cpp
+index 88461fbf..8162c28d 100644
+--- a/src/tray_icon/tray_menu_accounts.cpp
++++ b/src/tray_icon/tray_menu_accounts.cpp
+@@ -15,6 +15,11 @@ TrayMenuAccounts::TrayMenuAccounts(Tailscale *tailscale, QWidget *parent)
+     , mRoleIndexId(tailscale->loginProfileModel()->roleIndexForProperty("id"))
+     , mRoleIndexName(tailscale->loginProfileModel()->roleIndexForProperty("name"))
+     , mNetworkManager(new QNetworkAccessManager(this))
++    , mAccountActions(this, tr("No accounts"), [this](const QString &profileId) {
++        mTailscale->switchAccount(profileId);
++        // Show the account that is really current, also if switching failed.
++        rebuildMenu();
++    })
+ {
+     setIcon(QIcon::fromTheme(QStringLiteral("system-users")));
+     if (mRoleIndexId == -1) {
+@@ -77,15 +82,8 @@ void TrayMenuAccounts::rebuildMenu()
+         return;
+     }
+ 
+-    struct Account {
+-        QString id;
+-        QString name;
+-        QIcon icon;
+-    };
+-    QList<Account> accounts;
+-    QString signature;
++    QList<TrayMenuUtil::ExclusiveActionList::Entry> accounts;
+     const QString currentId = mTailscale->currentLoginProfileId();
+-    signature += currentId + QLatin1Char('\x1e');
+     const int rows = mTailscale->loginProfileModel()->rowCount(QModelIndex{});
+     for (int row = 0; row < rows; ++row) {
+         const QModelIndex index = mTailscale->loginProfileModel()->index(row, 0);
+@@ -96,29 +94,7 @@ void TrayMenuAccounts::rebuildMenu()
+         if (const LoginProfile *profile = mTailscale->loginProfileWithId(profileId)) {
+             icon = resolveIcon(profile->userProfile()->profilePicUrl());
+         }
+-        signature += profileId + QLatin1Char('\x1f') + name + QLatin1Char('\x1f') + QString::number(icon.cacheKey()) + QLatin1Char('\x1e');
+-        accounts.append({.id = std::move(profileId), .name = std::move(name), .icon = std::move(icon)});
+-    }
+-    if (mBuilt && signature == mLastSignature) {
+-        return;
+-    }
+-    mBuilt = true;
+-    mLastSignature = signature;
+-
+-    clear();
+-    if (accounts.isEmpty()) {
+-        addAction(tr("No accounts"))->setEnabled(false);
+-        return;
+-    }
+-    for (const Account &account : std::as_const(accounts)) {
+-        QAction *action = addAction(account.icon, account.name);
+-        action->setCheckable(true);
+-        action->setChecked(account.id == currentId);
+-        if (account.id != currentId) {
+-            const QString profileId = account.id;
+-            connect(action, &QAction::triggered, this, [this, profileId] {
+-                mTailscale->switchAccount(profileId);
+-            });
+-        }
++        accounts.append({.id = std::move(profileId), .text = std::move(name), .icon = std::move(icon)});
+     }
++    mAccountActions.sync(accounts, currentId);
+ }
+diff --git a/src/tray_icon/tray_menu_accounts.hpp b/src/tray_icon/tray_menu_accounts.hpp
+index 8900945e..bfdaa7b1 100644
+--- a/src/tray_icon/tray_menu_accounts.hpp
++++ b/src/tray_icon/tray_menu_accounts.hpp
+@@ -2,6 +2,7 @@
+ #define KTAILCTL_TRAY_MENU_ACCOUNTS_HPP
+ 
+ #include "tailscale/tailscale.hpp"
++#include "tray_icon/tray_menu_util.hpp"
+ #include <QIcon>
+ #include <QMap>
+ #include <QMenu>
+@@ -14,12 +15,11 @@ class TrayMenuAccounts : public QMenu
+ 
+     Tailscale *mTailscale;
+     bool mRoleIndicesFound = false;
+-    QString mLastSignature;
+-    bool mBuilt = false;
+     const int mRoleIndexId = -1;
+     const int mRoleIndexName = -1;
+     QNetworkAccessManager *mNetworkManager;
+     QMap<QString, QIcon> mAvatarCache;
++    TrayMenuUtil::ExclusiveActionList mAccountActions;
+ 
+     void fetchAvatar(const QString &url);
+     QIcon resolveIcon(const QString &picUrl);
+diff --git a/src/tray_icon/tray_menu_util.hpp b/src/tray_icon/tray_menu_util.hpp
+index 39520540..d98654e8 100644
+--- a/src/tray_icon/tray_menu_util.hpp
++++ b/src/tray_icon/tray_menu_util.hpp
+@@ -2,10 +2,19 @@
+ #define KTAILCTL_TRAY_MENU_UTIL_HPP
+ 
+ #include <QAbstractItemModel>
++#include <QAction>
++#include <QActionGroup>
++#include <QHash>
++#include <QIcon>
++#include <QList>
+ #include <QMenu>
+ #include <QObject>
++#include <QString>
+ #include <QTimer>
+ 
++#include <functional>
++#include <utility>
++
+ namespace TrayMenuUtil
+ {
+ /**
+@@ -38,6 +47,113 @@ inline void rebuildOnModelChange(const QAbstractItemModel *model, QTimer *timer)
+     QObject::connect(model, &QAbstractItemModel::rowsMoved, timer, schedule);
+     QObject::connect(model, &QAbstractItemModel::dataChanged, timer, schedule);
+ }
++
++/**
++ * A list of mutually exclusive, checkable actions in `menu` (which it owns entirely), one per entry, of which the entry with the current id is checked.
++ *
++ * `sync()` updates the actions in place rather than recreating them: tray hosts address items by DBusMenu ids, which belong to the QAction, so recreating
++ * them would leave a menu the host already shows pointing at ids that no longer exist, and clicks on it would be silently dropped. Triggering the current
++ * entry does nothing and keeps it checked; triggering another entry calls `onActivate`. The current id is the one given to the latest `sync()` call, so
++ * call `sync()` again after activation (successful or not) to show the real state.
++ */
++class ExclusiveActionList
++{
++public:
++    struct Entry {
++        QString id;
++        QString text;
++        QIcon icon;
++    };
++    using Activate = std::function<void(const QString &id)>;
++
++    ExclusiveActionList(QMenu *menu, QString emptyText, Activate onActivate)
++        : mMenu(menu)
++        , mGroup(new QActionGroup(menu))
++        , mEmptyAction(new QAction(std::move(emptyText), menu))
++        , mOnActivate(std::move(onActivate))
++    {
++        mGroup->setExclusionPolicy(QActionGroup::ExclusionPolicy::Exclusive);
++        mEmptyAction->setEnabled(false);
++    }
++
++    void sync(const QList<Entry> &entries, const QString &currentId)
++    {
++        mCurrentId = currentId;
++
++        QHash<QString, QAction *> stale = std::exchange(mActions, {});
++        QList<QAction *> ordered;
++        for (const Entry &entry : entries) {
++            QAction *action = stale.take(entry.id);
++            if (action == nullptr) {
++                action = createAction(entry.id);
++            }
++            if (action->text() != entry.text) {
++                action->setText(entry.text);
++            }
++            if (action->icon().cacheKey() != entry.icon.cacheKey()) {
++                action->setIcon(entry.icon);
++            }
++            mActions.insert(entry.id, action);
++            ordered.append(action);
++        }
++        for (QAction *action : std::as_const(stale)) {
++            mMenu->removeAction(action);
++            delete action;
++        }
++        if (ordered.isEmpty()) {
++            ordered.append(mEmptyAction);
++        }
++
++        // Re-insert only actions that are out of place, so an unchanged list keeps every item (and its id) untouched.
++        for (qsizetype i = 0; i < ordered.size(); ++i) {
++            const QList<QAction *> present = mMenu->actions();
++            if (present.value(i) != ordered.at(i)) {
++                mMenu->insertAction(present.value(i), ordered.at(i));
++            }
++        }
++        const QList<QAction *> present = mMenu->actions();
++        for (qsizetype i = ordered.size(); i < present.size(); ++i) {
++            mMenu->removeAction(present.at(i));
++        }
++
++        updateChecked();
++    }
++
++    [[nodiscard]] auto action(const QString &id) const -> QAction *
++    {
++        return mActions.value(id);
++    }
++
++private:
++    auto createAction(const QString &id) -> QAction *
++    {
++        auto *action = new QAction(mMenu);
++        action->setCheckable(true);
++        mGroup->addAction(action);
++        QObject::connect(action, &QAction::triggered, mMenu, [this, id] {
++            if (id == mCurrentId) {
++                updateChecked();
++                return;
++            }
++            mOnActivate(id);
++        });
++        return action;
++    }
++
++    void updateChecked()
++    {
++        for (auto it = mActions.cbegin(); it != mActions.cend(); ++it) {
++            it.value()->setChecked(it.key() == mCurrentId);
++        }
++    }
++
++    QMenu *mMenu;
++    QActionGroup *mGroup;
++    QAction *mEmptyAction;
++    Activate mOnActivate;
++    QString mCurrentId;
++    QHash<QString, QAction *> mActions;
++};
+ } // namespace TrayMenuUtil
+ 
+ #endif // KTAILCTL_TRAY_MENU_UTIL_HPP
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index ac54456f..e87190e8 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -27,6 +27,7 @@ function(add_ktailctl_test NAME)
+ endfunction()
+ 
+ add_subdirectory(tailscale)
++add_subdirectory(tray_icon)
+ add_subdirectory(util)
+ 
+ add_ktailctl_test(test_property_list_model
+diff --git a/tests/tray_icon/CMakeLists.txt b/tests/tray_icon/CMakeLists.txt
+new file mode 100644
+index 00000000..fb9865eb
+--- /dev/null
++++ b/tests/tray_icon/CMakeLists.txt
+@@ -0,0 +1,5 @@
++add_ktailctl_test(test_tray_icon_exclusive_action_list
++    SOURCES
++        test_exclusive_action_list.cpp
++    LIBS Qt6::Widgets)
++set_property(TEST test_tray_icon_exclusive_action_list APPEND PROPERTY ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+diff --git a/tests/tray_icon/test_exclusive_action_list.cpp b/tests/tray_icon/test_exclusive_action_list.cpp
+new file mode 100644
+index 00000000..793eff9e
+--- /dev/null
++++ b/tests/tray_icon/test_exclusive_action_list.cpp
+@@ -0,0 +1,134 @@
++#include <QAction>
++#include <QMenu>
++#include <QObject>
++#include <QStringList>
++#include <QTest>
++
++#include "tray_icon/tray_menu_util.hpp"
++
++namespace
++{
++
++using Entry = TrayMenuUtil::ExclusiveActionList::Entry;
++
++const QList<Entry> twoEntries{
++    {.id = QStringLiteral("home"), .text = QStringLiteral("home"), .icon = {}},
++    {.id = QStringLiteral("work"), .text = QStringLiteral("work"), .icon = {}},
++};
++
++class TestExclusiveActionList : public QObject
++{
++    Q_OBJECT
++
++    QMenu *mMenu = nullptr;
++    TrayMenuUtil::ExclusiveActionList *mList = nullptr;
++    QStringList mActivated;
++
++private Q_SLOTS:
++    void init()
++    {
++        mMenu = new QMenu;
++        mActivated.clear();
++        mList = new TrayMenuUtil::ExclusiveActionList(mMenu, QStringLiteral("No accounts"), [this](const QString &id) {
++            mActivated.append(id);
++        });
++    }
++
++    void cleanup()
++    {
++        delete mList;
++        delete mMenu;
++    }
++
++    // Tray hosts address menu items by DBusMenu ids, which belong to the QAction. Recreating the actions when the current
++    // entry changes leaves a menu the host is still showing pointing at ids that no longer exist, so clicks on it are lost.
++    void actionsSurviveCurrentChange()
++    {
++        mList->sync(twoEntries, QStringLiteral("home"));
++        QAction *home = mList->action(QStringLiteral("home"));
++        QAction *work = mList->action(QStringLiteral("work"));
++
++        mList->sync(twoEntries, QStringLiteral("work"));
++
++        QCOMPARE(mList->action(QStringLiteral("home")), home);
++        QCOMPARE(mList->action(QStringLiteral("work")), work);
++        QCOMPARE(mMenu->actions(), (QList<QAction *>{home, work}));
++        QVERIFY(!home->isChecked());
++        QVERIFY(work->isChecked());
++    }
++
++    // Clicking the current entry must neither uncheck it (which looks like "disconnected") nor activate anything.
++    void triggeringCurrentKeepsItChecked()
++    {
++        mList->sync(twoEntries, QStringLiteral("home"));
++
++        mList->action(QStringLiteral("home"))->trigger();
++
++        QVERIFY(mList->action(QStringLiteral("home"))->isChecked());
++        QVERIFY(!mList->action(QStringLiteral("work"))->isChecked());
++        QVERIFY(mActivated.isEmpty());
++    }
++
++    void triggeringOtherActivatesIt()
++    {
++        mList->sync(twoEntries, QStringLiteral("home"));
++
++        mList->action(QStringLiteral("work"))->trigger();
++
++        QCOMPARE(mActivated, QStringList{QStringLiteral("work")});
++    }
++
++    // Which entry is current is decided when the action is triggered, not when it was created.
++    void triggeringFormerCurrentAfterChangeActivatesIt()
++    {
++        mList->sync(twoEntries, QStringLiteral("home"));
++        mList->sync(twoEntries, QStringLiteral("work"));
++
++        mList->action(QStringLiteral("home"))->trigger();
++
++        QCOMPARE(mActivated, QStringList{QStringLiteral("home")});
++    }
++
++    // If activating fails, the next sync puts the check mark back on the entry that is really current.
++    void syncRestoresCheckAfterFailedActivation()
++    {
++        mList->sync(twoEntries, QStringLiteral("home"));
++        mList->action(QStringLiteral("work"))->trigger();
++
++        mList->sync(twoEntries, QStringLiteral("home"));
++
++        QVERIFY(mList->action(QStringLiteral("home"))->isChecked());
++        QVERIFY(!mList->action(QStringLiteral("work"))->isChecked());
++    }
++
++    void removedEntriesAreDroppedAndTextUpdated()
++    {
++        mList->sync(twoEntries, QStringLiteral("home"));
++        QAction *home = mList->action(QStringLiteral("home"));
++
++        mList->sync({{.id = QStringLiteral("home"), .text = QStringLiteral("renamed"), .icon = {}}}, QStringLiteral("home"));
++
++        QCOMPARE(mList->action(QStringLiteral("home")), home);
++        QCOMPARE(home->text(), QStringLiteral("renamed"));
++        QCOMPARE(mList->action(QStringLiteral("work")), nullptr);
++        QCOMPARE(mMenu->actions(), QList<QAction *>{home});
++    }
++
++    void emptyShowsDisabledPlaceholder()
++    {
++        mList->sync(twoEntries, QStringLiteral("home"));
++        mList->sync({}, QString{});
++
++        QCOMPARE(mMenu->actions().size(), 1);
++        QCOMPARE(mMenu->actions().constFirst()->text(), QStringLiteral("No accounts"));
++        QVERIFY(!mMenu->actions().constFirst()->isEnabled());
++
++        mList->sync(twoEntries, QStringLiteral("home"));
++        QCOMPARE(mMenu->actions().size(), 2);
++    }
++};
++
++} // namespace
++
++QTEST_MAIN(TestExclusiveActionList)
++#include "test_exclusive_action_list.moc"

@@ -1,6 +1,6 @@
-# KTailctl from drzero42/KTailctl's fix/tray-accounts-switch branch (upstream
-# v0.23.1 plus the tray Accounts menu fix), until that fix is released
-# upstream. Based on nixpkgs' pkgs/by-name/kt/ktailctl recipe.
+# Upstream KTailctl, plus our tray Accounts menu fix until a release has it
+# (merged after v0.23.1: https://github.com/f-koehler/KTailctl/pull/747).
+# Based on nixpkgs' pkgs/by-name/kt/ktailctl recipe.
 {
   buildGo127Module,
   cmake,
@@ -15,13 +15,13 @@
 }:
 
 let
-  version = "0.23.1-unstable-2026-12-17";
+  version = "0.23.1";
 
   src = fetchFromGitHub {
-    owner = "drzero42";
+    owner = "f-koehler";
     repo = "KTailctl";
-    rev = "134252560824bff2694002e0856a8fab5517d58e";
-    hash = "sha256-TrcfatPKvS9qnM910/yHJ73C0RhD5Gyu5oT5amunH6U=";
+    tag = "v${version}";
+    hash = "sha256-kW3T8MCIYUF75zjvXF3FEH9IOL6CQF5r7UMtpqeBuR4=";
   };
 
   goModules =
@@ -35,6 +35,9 @@ in
 stdenv.mkDerivation {
   pname = "ktailctl";
   inherit version src goModules;
+
+  # Only v0.23.1 lacks the fix, so the next bump stops applying it. Then delete it.
+  patches = lib.optional (version == "0.23.1") ./tray-accounts-switch.patch;
 
   postPatch = ''
     cp -r --reflink=auto ${goModules} src/tailscale/wrapper/vendor
