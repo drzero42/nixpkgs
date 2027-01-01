@@ -36,7 +36,9 @@ buildGoModule (finalAttrs: {
 
   # The pinned conjur-api-go changes go.mod/go.sum, so tidy them in the (networked,
   # fixed-output) modules derivation and carry them into the build in a dot
-  # directory, which Go ignores inside vendor/.
+  # directory, which Go ignores inside vendor/. The `go` line follows nixpkgs' Go, so
+  # blank it there and restore it in preBuild: otherwise every Go bump would change
+  # vendorHash.
   overrideModAttrs = _: {
     preBuild = ''
       go mod tidy
@@ -44,13 +46,15 @@ buildGoModule (finalAttrs: {
     postInstall = ''
       mkdir -p $out/.tidy
       cp go.mod go.sum $out/.tidy/
+      sed -i 's/^go [0-9.]*$/go 0.0/' $out/.tidy/go.mod
     '';
   };
 
-  vendorHash = "sha256-fNTU4yvMLEYPM+OZbtN5aYeQEesnjE4VdrInByfgMDY=";
+  vendorHash = "sha256-ZJp947w1B8Z1pXhsNpAXjXRshTltRD4C6ccOXIBaWo8=";
 
   preBuild = ''
     cp vendor/.tidy/go.mod vendor/.tidy/go.sum .
+    substituteInPlace go.mod --replace-fail "go 0.0" "go ${go.version}"
   '';
 
   subPackages = [ "cmd/conjur" ];
