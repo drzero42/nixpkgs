@@ -50,7 +50,7 @@ nix build .#<name>
 
 ## Devshell
 
-`direnv allow` activates automatically on entering the directory. Provides `nixfmt-rfc-style`, `jq`, `curl`. Leave `nix-update` out: it would put its own version on `PYTHONPATH` and break the pinned one the update scripts run.
+`direnv allow` activates automatically on entering the directory. Provides `nixfmt`, `jq`, `curl`. Leave `nix-update` out: it would put its own version on `PYTHONPATH` and break the pinned one the update scripts run.
 
 ## CI Behavior
 

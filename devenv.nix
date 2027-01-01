@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
-    nixfmt-rfc-style
+    nixfmt
     jq
     curl
   ];
