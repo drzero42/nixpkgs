@@ -790,18 +790,28 @@ wheels = [
 ]
 
 [[package]]
+name = "tzdata"
+version = "2026.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7a/29/6a1391d31cd00ff9e927215a224a880e1e84e826b64ba80a499e51c074d8/tzdata-2026.6.tar.gz", hash = "sha256:85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d", size = 201017, upload-time = "2026-10-28T09:57:09.137Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl", hash = "sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec", size = 348210, upload-time = "2026-10-28T09:57:07.276Z" },
+]
+
+[[package]]
 name = "unifi-core"
-version = "0.4.156"
+version = "0.4.157"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "multidict" },
     { name = "pydantic" },
     { name = "pyyaml" },
+    { name = "tzdata" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ca/d8/09f1deace468dedbc6c65be5a18a9521806d14c106d8626cceea872dd1b6/unifi_core-0.4.156.tar.gz", hash = "sha256:40e48a8424f220e1df9df1d1f3fd813b53dd7e2de4b476e47b0c2dea81507909", size = 1301300, upload-time = "2027-01-02T01:26:46.496Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/93/c1/860bf987d166dff7d26642bd6fb0c662ae9df94863600106bc65577b9f4e/unifi_core-0.4.157.tar.gz", hash = "sha256:59fc47cc6444aed0a3fa0eab0260bf237608778a6f42ba9699a4796ba1d2d692", size = 1330006, upload-time = "2027-01-02T06:58:56.94Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e2/0e/b2a5571644a201d427ae38cecd250d4c1a29b3588073afa713ed21e74817/unifi_core-0.4.156-py3-none-any.whl", hash = "sha256:4dda9ecd24d0fc4a19459aee5e35637a84a7255b6397aa1f567581714c215172", size = 869704, upload-time = "2027-01-02T01:26:44.973Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/b3/eb73dee0b8c3e95850da1e75028fced6a31aa244612f7167c9ef6a0acad6/unifi_core-0.4.157-py3-none-any.whl", hash = "sha256:b822867c0e7bbebdaeda25e37a36b49f7193ffdae5ba37248e188d54728fd6f2", size = 875679, upload-time = "2027-01-02T06:58:55.565Z" },
 ]
 
 [package.optional-dependencies]
@@ -836,7 +846,7 @@ wheels = [
 
 [[package]]
 name = "unifi-network-mcp"
-version = "0.66.1"
+version = "0.67.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -858,9 +868,9 @@ dependencies = [
     { name = "unifi-core", extra = ["network"] },
     { name = "unifi-mcp-shared" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/93/5c/08e577fad47a0e7d94638e64244297638fbeaa822d089482f5699fd8861d/unifi_network_mcp-0.66.1.tar.gz", hash = "sha256:a560a01d2b4a89900cf3fca6c96aabd494a1739c9c14792d68f2b17c76cce95c", size = 211523, upload-time = "2027-01-02T01:35:28.513Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/dc/68/5e7ca08268207af19d43eac0c30eadef12d97af12dfc10fda6d59ad0abee/unifi_network_mcp-0.67.0.tar.gz", hash = "sha256:406a1e556730213317abe4c8a9d66b5444958ee2ced13560f4c77d1e52eefc03", size = 211589, upload-time = "2027-01-02T07:08:16.829Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/69/0b/9946c4468021a8d994cfce15a5b4fe177ac39a98504303b667fd09d38826/unifi_network_mcp-0.66.1-py3-none-any.whl", hash = "sha256:3a6f5535859c567b542549fa8029b6bfa48773d0145b9d64b2d7f36ff5012270", size = 237735, upload-time = "2027-01-02T01:35:26.893Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/cb/a5976793da907117fd7255124ef8b75388eaffa0a7bacab0134ffd1d50ed/unifi_network_mcp-0.67.0-py3-none-any.whl", hash = "sha256:a8a5ea46567e3f6764a1dbf84b33ffbcc887b5e7836c659444d47e3949b1712f", size = 237786, upload-time = "2027-01-02T07:08:15.673Z" },
 ]
 
 [[package]]
@@ -872,7 +882,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "unifi-network-mcp", specifier = "==0.66.1" }]
+requires-dist = [{ name = "unifi-network-mcp", specifier = "==0.67.0" }]
 
 [[package]]
 name = "uvicorn"
